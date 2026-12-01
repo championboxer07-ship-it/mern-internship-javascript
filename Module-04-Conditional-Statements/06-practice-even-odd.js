@@ -1,0 +1,9 @@
+// Practice: Even or Odd using If-Else
+
+let number = 17;
+
+if (number % 2 === 0) {
+    console.log("Even Number");
+} else {
+    console.log("Odd Number");
+}

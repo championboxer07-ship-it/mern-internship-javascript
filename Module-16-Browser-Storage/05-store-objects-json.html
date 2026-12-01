@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <script>
+        const student = {
+            name: "Arsath",
+            department: "IT",
+            year: 1
+        };
+
+        localStorage.setItem("student", JSON.stringify(student));
+
+        const savedStudent = JSON.parse(localStorage.getItem("student"));
+
+        console.log(savedStudent);
+        console.log(savedStudent.name);
+    </script>
+</body>
+</html>

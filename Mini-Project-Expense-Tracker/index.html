@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-4">
+
+    <main class="max-w-3xl mx-auto py-8">
+
+        <h1 class="text-3xl font-bold text-center text-blue-700 mb-2">
+            Expense Tracker
+        </h1>
+
+        <p class="text-center text-gray-500 mb-8">
+            Manage your daily expenses easily
+        </p>
+
+        <!-- Total Expense -->
+        <section class="bg-blue-600 text-white p-6 rounded-xl mb-6">
+            <p class="text-sm">Total Expenses</p>
+            <h2 id="totalExpense" class="text-3xl font-bold mt-2">
+                ₹0.00
+            </h2>
+        </section>
+
+        <!-- Add Expense Form -->
+        <section class="bg-white p-6 rounded-xl shadow mb-6">
+
+            <h2 class="text-xl font-bold mb-4">Add New Expense</h2>
+
+            <form id="expenseForm" class="space-y-4">
+
+                <div>
+                    <label for="title" class="block mb-1 font-medium">
+                        Expense Name
+                    </label>
+                    <input
+                        type="text"
+                        id="title"
+                        placeholder="Example: Food"
+                        required
+                        class="w-full border rounded-lg p-3"
+                    >
+                </div>
+
+                <div>
+                    <label for="amount" class="block mb-1 font-medium">
+                        Amount (₹)
+                    </label>
+                    <input
+                        type="number"
+                        id="amount"
+                        placeholder="Enter amount"
+                        min="0.01"
+                        step="0.01"
+                        required
+                        class="w-full border rounded-lg p-3"
+                    >
+                </div>
+
+                <div>
+                    <label for="category" class="block mb-1 font-medium">
+                        Category
+                    </label>
+                    <select
+                        id="category"
+                        required
+                        class="w-full border rounded-lg p-3"
+                    >
+                        <option value="">Select category</option>
+                        <option value="Food">Food</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Education">Education</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="date" class="block mb-1 font-medium">
+                        Date
+                    </label>
+                    <input
+                        type="date"
+                        id="date"
+                        required
+                        class="w-full border rounded-lg p-3"
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700"
+                >
+                    Add Expense
+                </button>
+
+            </form>
+
+            <p id="message" class="mt-3 text-center"></p>
+
+        </section>
+
+        <!-- Expense List -->
+        <section class="bg-white p-6 rounded-xl shadow">
+
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Expense History</h2>
+
+                <button
+                    id="clearAll"
+                    class="text-red-600 text-sm font-semibold"
+                >
+                    Clear All
+                </button>
+            </div>
+
+            <div id="expenseList" class="space-y-3"></div>
+
+            <p id="emptyMessage" class="text-center text-gray-400 py-6">
+                No expenses added yet.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script>
+        const form = document.getElementById("expenseForm");
+        const titleInput = document.getElementById("title");
+        const amountInput = document.getElementById("amount");
+        const categoryInput = document.getElementById("category");
+        const dateInput = document.getElementById("date");
+
+        const totalExpense = document.getElementById("totalExpense");
+        const expenseList = document.getElementById("expenseList");
+        const emptyMessage = document.getElementById("emptyMessage");
+        const message = document.getElementById("message");
+
+        let expenses = JSON.parse(
+            localStorage.getItem("expenses")
+        ) || [];
+
+        function saveExpenses() {
+            localStorage.setItem(
+                "expenses",
+                JSON.stringify(expenses)
+            );
+        }
+
+        function calculateTotal() {
+            return expenses.reduce(function(total, expense) {
+                return total + expense.amount;
+            }, 0);
+        }
+
+        function displayExpenses() {
+            expenseList.innerHTML = "";
+
+            totalExpense.textContent =
+                "₹" + calculateTotal().toFixed(2);
+
+            emptyMessage.style.display =
+                expenses.length === 0 ? "block" : "none";
+
+            expenses.forEach(function(expense) {
+                const card = document.createElement("div");
+
+                card.className =
+                    "flex justify-between items-center gap-3 border p-4 rounded-lg";
+
+                const details = document.createElement("div");
+
+                const name = document.createElement("h3");
+                name.textContent = expense.title;
+                name.className = "font-bold";
+
+                const info = document.createElement("p");
+                info.textContent =
+                    expense.category + " • " + expense.date;
+                info.className = "text-sm text-gray-500";
+
+                details.append(name, info);
+
+                const right = document.createElement("div");
+                right.className = "text-right";
+
+                const price = document.createElement("p");
+                price.textContent = "₹" + expense.amount.toFixed(2);
+                price.className = "font-bold";
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.className =
+                    "text-red-600 text-sm mt-1";
+
+                deleteButton.addEventListener("click", function() {
+                    expenses = expenses.filter(function(item) {
+                        return item.id !== expense.id;
+                    });
+
+                    saveExpenses();
+                    displayExpenses();
+                });
+
+                right.append(price, deleteButton);
+                card.append(details, right);
+                expenseList.appendChild(card);
+            });
+        }
+
+        form.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const title = titleInput.value.trim();
+            const amount = Number(amountInput.value);
+            const category = categoryInput.value;
+            const date = dateInput.value;
+
+            if (!title || !category || !date || !Number.isFinite(amount) || amount <= 0) {
+                message.textContent = "Please enter valid expense details.";
+                message.className = "mt-3 text-center text-red-600";
+                return;
+            }
+
+            const expense = {
+                id: Date.now(),
+                title: title,
+                amount: amount,
+                category: category,
+                date: date
+            };
+
+            expenses.push(expense);
+
+            saveExpenses();
+            displayExpenses();
+
+            form.reset();
+
+            message.textContent = "Expense added successfully!";
+            message.className = "mt-3 text-center text-green-600";
+        });
+
+        document.getElementById("clearAll").addEventListener("click", function() {
+            if (expenses.length === 0) return;
+
+            if (confirm("Are you sure you want to delete all expenses?")) {
+                expenses = [];
+                saveExpenses();
+                displayExpenses();
+            }
+        });
+
+        displayExpenses();
+    </script>
+
+</body>
+</html>

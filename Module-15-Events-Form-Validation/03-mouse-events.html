@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h2 id="heading">Move your mouse here</h2>
+
+    <script>
+        const heading = document.getElementById("heading");
+
+        heading.addEventListener("mouseover", function() {
+            heading.style.color = "blue";
+        });
+
+        heading.addEventListener("mouseout", function() {
+            heading.style.color = "black";
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <form id="myForm">
+        <input type="text" id="username" placeholder="Enter username">
+        <button type="submit">Submit</button>
+    </form>
+
+    <script>
+        document.getElementById("myForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const username = document.getElementById("username").value;
+
+            alert("Welcome " + username);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <input type="text" id="name" placeholder="Enter your name">
+
+    <h2 id="output"></h2>
+
+    <script>
+        const nameInput = document.getElementById("name");
+        const output = document.getElementById("output");
+
+        nameInput.addEventListener("input", function() {
+            output.textContent = "Hello " + nameInput.value;
+        });
+    </script>
+</body>
+</html>

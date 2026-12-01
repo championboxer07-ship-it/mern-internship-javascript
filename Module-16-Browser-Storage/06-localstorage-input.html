@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h2>Save Your Name</h2>
+
+    <input type="text" id="name" placeholder="Enter your name">
+    <button id="save">Save</button>
+
+    <h3 id="output"></h3>
+
+    <script>
+        const input = document.getElementById("name");
+        const output = document.getElementById("output");
+
+        input.value = localStorage.getItem("username") || "";
+
+        document.getElementById("save").addEventListener("click", function() {
+            localStorage.setItem("username", input.value);
+            output.textContent = "Saved successfully!";
+        });
+    </script>
+</body>
+</html>
